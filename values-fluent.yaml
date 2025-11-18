@@ -1,0 +1,2 @@
+command: 
+  - -c /fluent-bit/etc/conf/fluent-bit.yml

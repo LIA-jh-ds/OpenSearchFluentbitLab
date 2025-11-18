@@ -1,0 +1,72 @@
+env:
+  flush_interval: 5
+service:
+  flush: ${flush_interval}
+  log_level: info
+  http_server: on
+  parsers_file: parsers.yaml
+  daemon: off
+  http_listen: 0.0.0.0
+  http_port: 2020
+  hot_reload: on
+pipeline:
+  inputs:
+    # - name: random
+    #   tag: random.logs
+    #   log_level: info
+    #   interval_sec: 1
+    - name: tail
+      tag: docker.tail.*
+      log_level: info
+      path: /var/lib/docker/containers/*/*-json.log
+      parser: docker
+      docker_mode: on
+      skip_empty_lines: on
+      read_from_head: off
+      refresh_interval: 2
+      rotate_wait: 5
+      mem_buf_limit: 10MB
+      skip_long_lines: on
+      path_key: path
+      buffer_max_size: 1MB
+      # These processors will add docker metadata to the log records before filtering out INFO logs
+      processors:
+        logs:
+          - name: lua
+            match: 'docker.*'
+            script: flb_docker_meta.lua
+            call: enrich
+          - name: grep
+            match: 'docker.*'
+            regex: $log (WARN|ERROR|DEBUG|FATAL|TRACE)
+  filters:
+    # Retagging logs based on the "service" label extracted by the lua processor
+    - name: rewrite_tag
+      match: 'docker.*'
+      rule: $service app docker.app true
+    - name: rewrite_tag
+      match: 'docker.*'
+      rule: $service kafka docker.kafka true
+  outputs:
+    - name: opensearch
+      match: docker.app
+      host: opensearch
+      port: 9200
+      buffer_size: 1M
+      suppress_type_name: on
+      replace_dots: on
+      trace_error: on
+      index: app-logs
+    - name: opensearch
+      match: docker.kafka
+      host: opensearch
+      port: 9200
+      buffer_size: 1M
+      index: kafka-logs
+      suppress_type_name: on
+    # - name: stdout
+    #   match: '*'
+    #   log_level: info
+      # logstash_format: on
+      # http_max_size: 10M
+      # logstash_prefix: docker-logs
