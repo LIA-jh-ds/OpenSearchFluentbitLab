@@ -7,8 +7,8 @@ metadata:
 spec:
   containers:
   - name: djangotest
-    image: djangotest:latest
-    imagePullPolicy: Never
+    image: dildarsal/djangotest:latest
+    imagePullPolicy: Always
     ports:
     - containerPort: 8000
 

@@ -22,3 +22,14 @@ version: 0.1.0
 # follow Semantic Versioning. They should reflect the version the application is using.
 # It is recommended to use it with quotes.
 appVersion: "1.16.0"
+
+dependencies:
+  - name: opensearch-dashboards
+    version: "3.3.0"
+    repository: "https://opensearch-project.github.io/helm-charts/"
+  - name: opensearch
+    version: "3.3.2"
+    repository: "https://opensearch-project.github.io/helm-charts/"
+  - name: fluent-bit
+    version: "0.54.0"
+    repository: "https://fluent.github.io/helm-charts"
